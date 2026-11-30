@@ -3,7 +3,7 @@ module github.com/alecf/heyman
 go 1.27.4
 
 require (
-	charm.land/fantasy v0.48.1
+	charm.land/fantasy v0.48.2
 	github.com/adrg/xdg v0.5.3
 	github.com/pelletier/go-toml/v2 v2.4.3
 	github.com/spf13/cobra v1.10.2
