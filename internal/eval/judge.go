@@ -111,7 +111,8 @@ func (j *Judge) Grade(ctx context.Context, c *Case, candidate string) *Verdict {
 		}
 		text = out
 	} else {
-		maxTok := int64(1024)
+		// Thinking counts against this limit on models that think by default.
+		maxTok := int64(8192)
 		resp, err := j.model.Generate(ctx, fantasy.Call{
 			Prompt:          fantasy.Prompt{fantasy.NewSystemMessage(judgeSystem), fantasy.NewUserMessage(prompt)},
 			MaxOutputTokens: &maxTok,

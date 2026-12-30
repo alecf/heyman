@@ -43,7 +43,7 @@ build-all:
 
 # Evaluation harness (see evals/README.md). Needs API keys in the environment
 # (e.g. `set -a; . ./.env; set +a`). Override with EVAL_ARGS="--models … --judge …".
-EVAL_MODELS ?= anthropic/claude-haiku-4-5
+EVAL_MODELS ?= anthropic/claude-haiku-5-5,anthropic/claude-sonnet-5-6
 .PHONY: eval eval-quick eval-self-test site-data
 eval:
 	go run ./cmd/heyman-eval --models $(EVAL_MODELS) --exec $(EVAL_ARGS)

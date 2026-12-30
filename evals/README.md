@@ -15,12 +15,12 @@ set -a; . ./.env; set +a               # API keys; never commit or print them
 go run ./cmd/heyman-eval --self-test --exec
 
 # 2. Evaluate models
-go run ./cmd/heyman-eval --models anthropic/claude-haiku-4-5,ollama/ministral-3:3b --exec
-go run ./cmd/heyman-eval --models anthropic/claude-haiku-4-5 --exec --judge anthropic/claude-sonnet-5-5
+go run ./cmd/heyman-eval --models anthropic/claude-haiku-5-5,ollama/ministral-3:3b --exec
+go run ./cmd/heyman-eval --models anthropic/claude-haiku-5-5 --exec --judge anthropic/claude-sonnet-5-6
 go run ./cmd/heyman-eval --models claude-code/haiku --filter bsd-gnu
 
 make eval-self-test
-make eval  EVAL_MODELS=anthropic/claude-sonnet-5-5 EVAL_ARGS="--judge anthropic/claude-sonnet-5-5"
+make eval  EVAL_MODELS=anthropic/claude-sonnet-5-6 EVAL_ARGS="--judge anthropic/claude-sonnet-5-6"
 make eval-quick                         # easy cases, no exec
 ```
 

@@ -10,6 +10,8 @@ import (
 func TestGetPricing(t *testing.T) {
 	db := GetDatabase()
 	tests := map[string]string{
+		"anthropic/claude-haiku-5-5":           "claude-haiku-5-5",
+		"anthropic/claude-sonnet-5-6":          "claude-sonnet-5-6",
 		"anthropic/claude-haiku-4-5":           "claude-haiku-4-5",
 		"anthropic/claude-haiku-4-5-20251001":  "claude-haiku-4-5",
 		"anthropic/claude-sonnet-5-5-20260101": "claude-sonnet-5-5",

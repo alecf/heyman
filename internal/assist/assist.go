@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"unicode/utf8"
@@ -344,7 +345,7 @@ func (r *run) generate(ctx context.Context, preload string, withTools bool) (*Re
 				if o.StepNumber < a.MaxSteps-1 {
 					return ctx, fantasy.PrepareStepResult{}, nil
 				}
-				return ctx, fantasy.PrepareStepResult{ActiveTools: []string{"answer"}, System: &final}, nil
+				return ctx, fantasy.PrepareStepResult{ActiveTools: []string{"answer"}, System: &final, Messages: withoutReasoning(o.Messages)}, nil
 			}),
 		)
 	}
@@ -460,6 +461,20 @@ func answerFromMarkup(text string) (command, explanation string, ok bool) {
 		}
 	}
 	return command, explanation, command != ""
+}
+
+// withoutReasoning returns a copy of msgs with the thinking blocks removed.
+// Some models (e.g. Claude Sonnet 5.6) reject replayed thinking once the system
+// prompt or tool list has changed, as they do on the last step.
+func withoutReasoning(msgs []fantasy.Message) []fantasy.Message {
+	out := make([]fantasy.Message, len(msgs))
+	for i, m := range msgs {
+		m.Content = slices.DeleteFunc(slices.Clone(m.Content), func(p fantasy.MessagePart) bool {
+			return p.GetType() == fantasy.ContentTypeReasoning
+		})
+		out[i] = m
+	}
+	return out
 }
 
 // reasoningOptions builds provider options carrying a reasoning effort for

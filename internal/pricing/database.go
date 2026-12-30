@@ -28,9 +28,13 @@ func anthropicModel(model string, in, out float64) *ModelPricing {
 }
 
 var database = &Database{
-	LastUpdated: time.Date(2026, 9, 25, 0, 0, 0, 0, time.UTC),
+	LastUpdated: time.Date(2026, 12, 10, 0, 0, 0, 0, time.UTC),
 	Models: map[string]*ModelPricing{
+		// Haiku 5.5 costs more for prompts over 100K tokens, far above what
+		// heyman sends.
+		"anthropic/claude-haiku-5-5":  anthropicModel("claude-haiku-5-5", 0.10, 0.50),
 		"anthropic/claude-haiku-4-5":  anthropicModel("claude-haiku-4-5", 1.00, 5.00),
+		"anthropic/claude-sonnet-5-6": anthropicModel("claude-sonnet-5-6", 2.00, 10.00),
 		"anthropic/claude-sonnet-5-5": anthropicModel("claude-sonnet-5-5", 2.00, 10.00),
 		"anthropic/claude-sonnet-5":   anthropicModel("claude-sonnet-5", 2.00, 10.00),
 		"anthropic/claude-sonnet-4-6": anthropicModel("claude-sonnet-4-6", 3.00, 15.00),

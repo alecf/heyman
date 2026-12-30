@@ -1,7 +1,7 @@
 // Command heyman-eval runs heyman's evaluation suite (evals/cases.yaml)
 // against one or more models and reports pass rates, latency and cost.
 //
-//	go run ./cmd/heyman-eval --models anthropic/claude-haiku-4-5,ollama/qwen3:0.6b --exec
+//	go run ./cmd/heyman-eval --models anthropic/claude-haiku-5-5,ollama/qwen3:0.6b --exec
 //	go run ./cmd/heyman-eval --self-test --exec
 package main
 

@@ -43,9 +43,10 @@ func (f *fakeMan) Apropos(keyword string) (string, error) {
 
 // step is one scripted model reply.
 type step struct {
-	text  string
-	calls []fantasy.ToolCallContent
-	err   error
+	reasoning string
+	text      string
+	calls     []fantasy.ToolCallContent
+	err       error
 }
 
 func call(name string, in any) fantasy.ToolCallContent {
@@ -72,6 +73,9 @@ func (m *fakeModel) Generate(_ context.Context, c fantasy.Call) (*fantasy.Respon
 		return nil, s.err
 	}
 	var content fantasy.ResponseContent
+	if s.reasoning != "" {
+		content = append(content, fantasy.ReasoningContent{Text: s.reasoning})
+	}
 	if s.text != "" {
 		content = append(content, fantasy.TextContent{Text: s.text})
 	}
@@ -189,9 +193,20 @@ func TestAskTextReplyFallback(t *testing.T) {
 	}
 }
 
+func reasoningParts(c fantasy.Call) (n int) {
+	for _, m := range c.Prompt {
+		for _, p := range m.Content {
+			if p.GetType() == fantasy.ContentTypeReasoning {
+				n++
+			}
+		}
+	}
+	return n
+}
+
 func TestAskMaxStepsForcesAnswer(t *testing.T) {
 	man := &fakeMan{pages: map[string]string{"ls": lsPage}}
-	readLs := step{calls: []fantasy.ToolCallContent{call("man", manInput{Page: "ls"})}}
+	readLs := step{reasoning: "hmm", calls: []fantasy.ToolCallContent{call("man", manInput{Page: "ls"})}}
 	m := &fakeModel{steps: []step{readLs, readLs,
 		{calls: []fantasy.ToolCallContent{call("answer", answerInput{Command: "ls -S"})}},
 	}}
@@ -215,6 +230,14 @@ func TestAskMaxStepsForcesAnswer(t *testing.T) {
 	}
 	if !strings.Contains(systemText(m.calls[2]), "run out of tool calls") {
 		t.Error("last step system prompt lacks the final-step note")
+	}
+	// Thinking is replayed while the prompt is unchanged, and dropped once it
+	// changes.
+	if n := reasoningParts(m.calls[1]); n != 1 {
+		t.Errorf("second step replays %d reasoning parts, want 1", n)
+	}
+	if n := reasoningParts(m.calls[2]); n != 0 {
+		t.Errorf("last step replays %d reasoning parts, want 0", n)
 	}
 }
 
