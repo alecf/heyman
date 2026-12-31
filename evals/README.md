@@ -15,19 +15,19 @@ set -a; . ./.env; set +a               # API keys; never commit or print them
 go run ./cmd/heyman-eval --self-test --exec
 
 # 2. Evaluate models
-go run ./cmd/heyman-eval --models anthropic/claude-haiku-4-5,ollama/ministral-3:3b --exec
-go run ./cmd/heyman-eval --models anthropic/claude-haiku-4-5 --exec --judge anthropic/claude-sonnet-5-5
+go run ./cmd/heyman-eval --models anthropic/claude-haiku-5-5,ollama/ministral-3:3b --exec
+go run ./cmd/heyman-eval --models anthropic/claude-haiku-5-5 --exec --judge anthropic/claude-sonnet-5-6
 go run ./cmd/heyman-eval --models claude-code/haiku --filter bsd-gnu
 
 make eval-self-test
-make eval  EVAL_MODELS=anthropic/claude-sonnet-5-5 EVAL_ARGS="--judge anthropic/claude-sonnet-5-5"
+make eval  EVAL_MODELS=anthropic/claude-sonnet-5-6 EVAL_ARGS="--judge anthropic/claude-sonnet-5-6"
 make eval-quick                         # easy cases, no exec
 ```
 
 | flag | meaning |
 |---|---|
 | `--cases FILE` | case file (default `evals/cases.yaml`) |
-| `--models a,b` | `provider/model` specs (default `anthropic/claude-haiku-4-5`); any provider heyman supports, including `ollama/…`, `apple/…` and `claude-code/…` |
+| `--models a,b` | `provider/model` specs (default `anthropic/claude-haiku-5-5`); any provider heyman supports, including `ollama/…`, `apple/…` and `claude-code/…` |
 | `--filter RE` | keep cases whose id **or any tag** matches (e.g. `bsd-gnu`, `^hard$`, `^git-`) |
 | `--parallel N` | concurrent API attempts (default 4). Local models (`ollama`, `apple`) always run one at a time in their own lane. |
 | `--repeat K` | run every case K times to measure variance (matrix cells become `k/K`) |

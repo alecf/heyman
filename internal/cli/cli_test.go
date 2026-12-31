@@ -121,7 +121,7 @@ func captureStdout(t *testing.T, fn func()) string {
 func TestResolveModel(t *testing.T) {
 	cfg := &config.Config{DefaultProfile: "ollama-gemma3n", Profiles: map[string]config.Profile{}}
 	cfg.AddProfile("gemma3n", config.Profile{Provider: "ollama", Model: "gemma3n:e2b", BaseURL: "http://h:1/v1"})
-	cfg.AddProfile("claude", config.Profile{Provider: "anthropic", Model: "claude-haiku-4-5"})
+	cfg.AddProfile("claude", config.Profile{Provider: "anthropic", Model: "claude-haiku-5-5"})
 	cfg.AddProfile("broken", config.Profile{Provider: "ollama"})
 	t.Setenv("HEYMAN_CONFIG", "/x/config.toml")
 
@@ -135,8 +135,8 @@ func TestResolveModel(t *testing.T) {
 		{name: "flag model wins", flags: rootFlags{model: "x/y", profile: "claude"}, envModel: "a/b", model: "x/y", source: "--model"},
 		{name: "flag profile beats env model", flags: rootFlags{profile: "gemma3n"}, envModel: "a/b", model: "ollama/gemma3n:e2b", base: "http://h:1/v1", source: "profile gemma3n"},
 		{name: "env model", envModel: "a/b", envProfile: "claude", model: "a/b", source: "HEYMAN_MODEL"},
-		{name: "env profile", envProfile: "claude", model: "anthropic/claude-haiku-4-5", source: "profile claude"},
-		{name: "default profile", defaultProfile: "claude", model: "anthropic/claude-haiku-4-5", source: "profile claude"},
+		{name: "env profile", envProfile: "claude", model: "anthropic/claude-haiku-5-5", source: "profile claude"},
+		{name: "default profile", defaultProfile: "claude", model: "anthropic/claude-haiku-5-5", source: "profile claude"},
 		{name: "no config", defaultProfile: "-", model: llm.DefaultModel, source: "default"},
 		{name: "missing default profile", errIn: "set-default"},
 		{name: "missing flag profile", flags: rootFlags{profile: "nope"}, errIn: "--profile"},
@@ -179,7 +179,7 @@ func TestGenerateProfileName(t *testing.T) {
 		{"openrouter", "moonshotai/kimi-k2", "kimi-k2"},
 		{"openrouter", "moonshotai/kimi-k2:free", "kimi-k2"},
 		{"ollama", "hf.co/unsloth/Qwen3-4B-GGUF:Q4_K_M", "qwen3-4b-gguf"},
-		{"anthropic", "claude-haiku-4-5", "claude-haiku-4-5"},
+		{"anthropic", "claude-haiku-5-5", "claude-haiku-5-5"},
 		{"ollama", "llama3.2:1b-instruct-q4_0", "llama3-2"},
 		{"ollama", ":latest", "ollama"},
 		{"openai-compat", "///", "openai-compat"},
@@ -232,7 +232,7 @@ func TestCheckProfile(t *testing.T) {
 	if err := checkProfile(ctx, config.Profile{Provider: "claude-code", Model: "haiku"}); err == nil || !strings.Contains(err.Error(), "claude CLI") {
 		t.Errorf("claude-code without claude on PATH: %v", err)
 	}
-	if err := checkProfile(ctx, config.Profile{Provider: "anthropic", Model: "claude-haiku-4-5"}); err == nil {
+	if err := checkProfile(ctx, config.Profile{Provider: "anthropic", Model: "claude-haiku-5-5"}); err == nil {
 		t.Error("anthropic without key: want error")
 	}
 	if err := checkProfile(ctx, config.Profile{Provider: "ollama"}); err == nil {
@@ -245,7 +245,7 @@ func TestCheckProfile(t *testing.T) {
 
 func TestOutputResultCached(t *testing.T) {
 	res := &assist.Result{Command: "ls", Cached: true, Usage: assist.Usage{InputTokens: 1000, OutputTokens: 100}}
-	spec := llm.Spec{Provider: "anthropic", Model: "claude-haiku-4-5"}
+	spec := llm.Spec{Provider: "anthropic", Model: "claude-haiku-5-5"}
 	out := captureStdout(t, func() {
 		if err := outputResult(&rootFlags{json: true}, spec, res, false); err != nil {
 			t.Error(err)

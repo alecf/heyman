@@ -65,7 +65,7 @@ context_window = 8192
 
 [profiles.claude]
 provider = 'anthropic'
-model = 'claude-haiku-4-5'
+model = 'claude-haiku-5-5'
 `
 
 func TestLoadAndActiveProfile(t *testing.T) {

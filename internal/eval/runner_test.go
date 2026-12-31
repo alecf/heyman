@@ -59,14 +59,14 @@ func TestRunAndReport(t *testing.T) {
 	factory := func(_ context.Context, model string) (assist.Answerer, llm.Spec, error) {
 		spec, _ := llm.ParseSpec(model)
 		switch model {
-		case "anthropic/claude-haiku-4-5":
+		case "anthropic/claude-haiku-5-5":
 			return good, spec, nil
 		case "ollama/bad:1b":
 			return bad, spec, nil
 		}
 		return broken, spec, nil
 	}
-	models := []string{"anthropic/claude-haiku-4-5", "ollama/bad:1b", "openai/gpt-x"}
+	models := []string{"anthropic/claude-haiku-5-5", "ollama/bad:1b", "openai/gpt-x"}
 	var out bytes.Buffer
 	attempts, stats := Run(context.Background(), cases, Options{
 		Models: models, Repeat: 2, Parallel: 3, GOOS: "darwin",
@@ -106,8 +106,8 @@ func TestRunAndReport(t *testing.T) {
 	if int(g.ConsultedExtraPct+0.5) != 67 {
 		t.Errorf("consulted extra %v", g.ConsultedExtraPct)
 	}
-	// haiku: 1000 in * $1/M + 100 out * $5/M = $0.0015 per attempt
-	if !g.CostKnown || abs(g.CostTotal-6*0.0015) > 1e-9 {
+	// haiku: 1000 in * $0.10/M + 100 out * $0.50/M = $0.00015 per attempt
+	if !g.CostKnown || abs(g.CostTotal-6*0.00015) > 1e-9 {
 		t.Errorf("cost %v known=%v", g.CostTotal, g.CostKnown)
 	}
 	b := byModel["ollama/bad:1b"]
@@ -135,22 +135,22 @@ func TestRunSkipsAndBudget(t *testing.T) {
 		spec, _ := llm.ParseSpec(model)
 		return f, spec, nil
 	}
-	attempts, _ := Run(context.Background(), []*Case{c}, Options{Models: []string{"anthropic/claude-haiku-4-5"}, GOOS: "linux", NewAnswerer: factory})
+	attempts, _ := Run(context.Background(), []*Case{c}, Options{Models: []string{"anthropic/claude-haiku-5-5"}, GOOS: "linux", NewAnswerer: factory})
 	if len(attempts) != 1 || attempts[0].Skipped == "" {
 		t.Fatalf("expected skip: %+v", attempts)
 	}
-	rep := BuildReport([]string{"anthropic/claude-haiku-4-5"}, []*Case{c}, attempts)
+	rep := BuildReport([]string{"anthropic/claude-haiku-5-5"}, []*Case{c}, attempts)
 	if rep.Summary[0].Overall.N != 0 || rep.Summary[0].Skipped != 1 {
 		t.Errorf("skip counted: %+v", rep.Summary[0])
 	}
 
-	// Budget: each attempt costs $0.0015; a $0.004 cap allows two sequential attempts
+	// Budget: each attempt costs $0.00015; a $0.0004 cap allows two sequential attempts
 	// (the third would be estimated to exceed it).
 	var cases []*Case
 	for range 10 {
 		cases = append(cases, c2)
 	}
-	attempts, stats := Run(context.Background(), cases, Options{Models: []string{"anthropic/claude-haiku-4-5"}, Parallel: 1, MaxCost: 0.004, GOOS: "linux", NewAnswerer: factory})
+	attempts, stats := Run(context.Background(), cases, Options{Models: []string{"anthropic/claude-haiku-5-5"}, Parallel: 1, MaxCost: 0.0004, GOOS: "linux", NewAnswerer: factory})
 	if !stats.BudgetHit || len(attempts) != 2 {
 		t.Errorf("budget: %d attempts, %+v", len(attempts), stats)
 	}
@@ -160,7 +160,7 @@ func TestRunCancelled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	c := &Case{ID: "x", Question: "q", Tags: []string{"easy"}, Reference: []string{"ls"}, Checks: []Check{{Program: "ls"}}}
-	attempts, stats := Run(ctx, []*Case{c, c, c}, Options{Models: []string{"anthropic/claude-haiku-4-5"},
+	attempts, stats := Run(ctx, []*Case{c, c, c}, Options{Models: []string{"anthropic/claude-haiku-5-5"},
 		NewAnswerer: func(context.Context, string) (assist.Answerer, llm.Spec, error) {
 			return &fakeAnswerer{}, llm.Spec{}, nil
 		}})

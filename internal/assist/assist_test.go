@@ -1,6 +1,7 @@
 package assist
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -43,9 +44,10 @@ func (f *fakeMan) Apropos(keyword string) (string, error) {
 
 // step is one scripted model reply.
 type step struct {
-	text  string
-	calls []fantasy.ToolCallContent
-	err   error
+	reasoning string
+	text      string
+	calls     []fantasy.ToolCallContent
+	err       error
 }
 
 func call(name string, in any) fantasy.ToolCallContent {
@@ -54,9 +56,10 @@ func call(name string, in any) fantasy.ToolCallContent {
 }
 
 type fakeModel struct {
-	mu    sync.Mutex
-	steps []step
-	calls []fantasy.Call
+	provider string // "" means "fake"
+	mu       sync.Mutex
+	steps    []step
+	calls    []fantasy.Call
 }
 
 func (m *fakeModel) Generate(_ context.Context, c fantasy.Call) (*fantasy.Response, error) {
@@ -72,6 +75,9 @@ func (m *fakeModel) Generate(_ context.Context, c fantasy.Call) (*fantasy.Respon
 		return nil, s.err
 	}
 	var content fantasy.ResponseContent
+	if s.reasoning != "" {
+		content = append(content, fantasy.ReasoningContent{Text: s.reasoning})
+	}
 	if s.text != "" {
 		content = append(content, fantasy.TextContent{Text: s.text})
 	}
@@ -92,7 +98,7 @@ func (m *fakeModel) GenerateObject(context.Context, fantasy.ObjectCall) (*fantas
 func (m *fakeModel) StreamObject(context.Context, fantasy.ObjectCall) (fantasy.ObjectStreamResponse, error) {
 	return nil, errors.New("not implemented")
 }
-func (m *fakeModel) Provider() string { return "fake" }
+func (m *fakeModel) Provider() string { return cmp.Or(m.provider, "fake") }
 func (m *fakeModel) Model() string    { return "fake" }
 
 func toolNames(c fantasy.Call) []string {
@@ -189,32 +195,55 @@ func TestAskTextReplyFallback(t *testing.T) {
 	}
 }
 
+func reasoningParts(c fantasy.Call) (n int) {
+	for _, m := range c.Prompt {
+		for _, p := range m.Content {
+			if p.GetType() == fantasy.ContentTypeReasoning {
+				n++
+			}
+		}
+	}
+	return n
+}
+
 func TestAskMaxStepsForcesAnswer(t *testing.T) {
-	man := &fakeMan{pages: map[string]string{"ls": lsPage}}
-	readLs := step{calls: []fantasy.ToolCallContent{call("man", manInput{Page: "ls"})}}
-	m := &fakeModel{steps: []step{readLs, readLs,
-		{calls: []fantasy.ToolCallContent{call("answer", answerInput{Command: "ls -S"})}},
-	}}
-	a := newAssistant(m, man)
-	a.MaxSteps = 3
-	res, err := a.Ask(context.Background(), Request{Question: "biggest files"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if res.Command != "ls -S" {
-		t.Errorf("command = %q", res.Command)
-	}
-	if len(m.calls) != 3 {
-		t.Fatalf("model calls = %d", len(m.calls))
-	}
-	if got := toolNames(m.calls[0]); len(got) != 4 {
-		t.Errorf("first step tools = %v", got)
-	}
-	if got := toolNames(m.calls[2]); len(got) != 1 || got[0] != "answer" {
-		t.Errorf("last step tools = %v, want only answer", got)
-	}
-	if !strings.Contains(systemText(m.calls[2]), "run out of tool calls") {
-		t.Error("last step system prompt lacks the final-step note")
+	// Claude's thinking is dropped once the last step changes the prompt; other
+	// providers get theirs back.
+	for provider, lastStepReasoning := range map[string]int{"anthropic": 0, "google": 2} {
+		t.Run(provider, func(t *testing.T) {
+			man := &fakeMan{pages: map[string]string{"ls": lsPage}}
+			readLs := step{reasoning: "hmm", calls: []fantasy.ToolCallContent{call("man", manInput{Page: "ls"})}}
+			m := &fakeModel{provider: provider, steps: []step{readLs, readLs,
+				{calls: []fantasy.ToolCallContent{call("answer", answerInput{Command: "ls -S"})}},
+			}}
+			a := newAssistant(m, man)
+			a.MaxSteps = 3
+			res, err := a.Ask(context.Background(), Request{Question: "biggest files"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if res.Command != "ls -S" {
+				t.Errorf("command = %q", res.Command)
+			}
+			if len(m.calls) != 3 {
+				t.Fatalf("model calls = %d", len(m.calls))
+			}
+			if got := toolNames(m.calls[0]); len(got) != 4 {
+				t.Errorf("first step tools = %v", got)
+			}
+			if got := toolNames(m.calls[2]); len(got) != 1 || got[0] != "answer" {
+				t.Errorf("last step tools = %v, want only answer", got)
+			}
+			if !strings.Contains(systemText(m.calls[2]), "run out of tool calls") {
+				t.Error("last step system prompt lacks the final-step note")
+			}
+			if n := reasoningParts(m.calls[1]); n != 1 {
+				t.Errorf("second step replays %d reasoning parts, want 1", n)
+			}
+			if n := reasoningParts(m.calls[2]); n != lastStepReasoning {
+				t.Errorf("last step replays %d reasoning parts, want %d", n, lastStepReasoning)
+			}
+		})
 	}
 }
 
