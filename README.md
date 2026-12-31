@@ -146,7 +146,7 @@ For open-weight models, you can run them locally with Ollama, use a hosted one t
 
 ### Local models
 
-Short version: on a 32 GB M2 Max, no local model we tested is both accurate and fast enough for interactive use. For that, use an API model such as the default, `anthropic/claude-haiku-5-5`. Local models work, with a real trade-off:
+Short version: on a 32 GB M2 Max, no local model we tested is both accurate and fast enough for interactive use. For that, use an API model (the default is `anthropic/claude-haiku-5-5`). Local models work, with a real trade-off:
 
 | model | pass (50 cases) | judge agrees | median | p95 | memory |
 |---|---|---|---|---|---|
@@ -286,10 +286,10 @@ Token usage:
   Input:  3,051 tokens
   Output: 297 tokens
   Total:  3,348 tokens
-  Cost:   $0.0045 (estimated from 2026-09-25 list prices; check https://www.anthropic.com/pricing#api)
+  Cost:   $0.0005 (estimated from 2026-12-10 list prices; check https://www.anthropic.com/pricing#api)
 ```
 
-heyman only has prices for Anthropic models. Their cost is estimated from list prices built into the binary, and it doesn't account for prompt-caching discounts. `claude-code` reports its own cost. Ollama shows as free. For every other provider, the cost shows as unknown. A typical request on the default model costs about half a cent.
+heyman only has prices for Anthropic models. Their cost is estimated from list prices built into the binary, and it doesn't account for prompt-caching discounts. `claude-code` reports its own cost. Ollama shows as free. For every other provider, the cost shows as unknown. A typical request on the default model costs about a twentieth of a cent.
 
 ## Evals
 

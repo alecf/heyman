@@ -195,7 +195,7 @@ footer { margin-top: 64px; font-size: 0.85rem; color: var(--muted); }
   <h2 id="evals">Eval results</h2>
   <p>50 requests a developer might type, from <code>lsof</code> one-liners to multi-tool pipelines like “list the size of all files changed in git in the last week.” Eleven are cases where the correct flags differ between macOS and Linux (<code>sed -i ''</code>, <code>stat -f</code>, <code>date -v-1d</code>), which is what reading local man pages is supposed to fix.</p>
   <p>Each answer has to pass regex checks that accept equivalent spellings. Twenty-two cases are also run in a sandbox against a fixture and compared with the reference output. An LLM judge gives a second opinion, reported separately. <a href="https://github.com/alecf/heyman/tree/main/evals">Cases and runner</a>.</p>
-  <p><strong>Short version:</strong> for a tool you use interactively, answers need to be right and come back in well under 30 seconds. On this machine only the API models do both. The best local model, <code>gemma4:12b</code>, is the most accurate but takes about 40 seconds per answer; the local models fast enough to use (<code>qwen3.5:4b</code>, <code>gemma4:e4b</code>, 10–15 seconds) get about half the answers right.</p>
+  <p><strong>Short version:</strong> for a tool you use interactively, answers need to be right and come back in well under 30 seconds. On this machine only the API models do both. The best local model, <code>gemma4:12b</code>, is the most accurate local one but takes about 40 seconds per answer; the local models fast enough to use (<code>qwen3.5:4b</code>, <code>gemma4:e4b</code>, 10–15 seconds) get about half the answers right.</p>
 
   <div class="card">
     <p class="chart-title">Test setup</p>
