@@ -315,7 +315,7 @@ type setupProvider struct {
 }
 
 var setupProviders = []setupProvider{
-	{llm.Anthropic, "Claude API (recommended)", "claude-haiku-4-5", ""},
+	{llm.Anthropic, "Claude API (recommended)", "claude-haiku-5-5", ""},
 	{llm.Apple, "Apple's on-device model via the fm CLI (macOS 27+, free, offline)", "system", "Requires Apple Intelligence to be enabled. If fm asks, accept its terms once with: sudo fm license"},
 	{llm.ClaudeCode, "use your Claude Code login via the claude CLI (slower)", "haiku", "Requires the `claude` CLI to be installed and logged in."},
 	{llm.OpenAI, "OpenAI API", "", ""},

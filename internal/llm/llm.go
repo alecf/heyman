@@ -1,6 +1,6 @@
 // Package llm resolves "provider/model" specs into fantasy language models.
 //
-// A spec looks like "anthropic/claude-haiku-4-5", "ollama/qwen3:0.6b" or
+// A spec looks like "anthropic/claude-haiku-5-5", "ollama/qwen3:0.6b" or
 // "openrouter/moonshotai/kimi-k2". Everything before the first "/" is the
 // provider; the rest is passed to the provider untouched. Bare model names are
 // accepted when the provider is obvious ("claude-…", "gpt-…", "gemini-…", or an
@@ -28,7 +28,7 @@ import (
 )
 
 // DefaultModel is used when no model or profile is configured.
-const DefaultModel = "anthropic/claude-haiku-4-5"
+const DefaultModel = "anthropic/claude-haiku-5-5"
 
 // AppleAvailable reports whether Apple's on-device model can be used: this is
 // macOS, the `fm` CLI is installed (macOS 27+), and `fm available` says the

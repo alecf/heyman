@@ -13,7 +13,7 @@ cli.parseRequest ──► assist.Request{Command, Section, Question, Explain}
  │                     "heyman 5 crontab ..." → Command="crontab", Section="5"
  │                     "heyman -- ..." / one quoted arg → Command="" (model chooses)
  ▼
-cli.resolveModel   --model > HEYMAN_MODEL > --profile/HEYMAN_PROFILE > default_profile > anthropic/claude-haiku-4-5
+cli.resolveModel   --model > HEYMAN_MODEL > --profile/HEYMAN_PROFILE > default_profile > anthropic/claude-haiku-5-5
  │                 llm.ParseSpec → Spec{Provider, Model}
  ▼
 cache.Get(key) ──hit──────────────────────────────────────────────┐

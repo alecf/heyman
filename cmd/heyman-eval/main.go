@@ -36,7 +36,7 @@ func main() {
 func run() int {
 	var (
 		casesPath = flag.String("cases", "evals/cases.yaml", "case file")
-		models    = flag.String("models", "anthropic/claude-haiku-5-5", "comma-separated provider/model specs")
+		models    = flag.String("models", llm.DefaultModel, "comma-separated provider/model specs")
 		filter    = flag.String("filter", "", "regex on case id or tag")
 		parallel  = flag.Int("parallel", 4, "concurrent API attempts (ollama models always run one at a time)")
 		repeat    = flag.Int("repeat", 1, "run each case K times")

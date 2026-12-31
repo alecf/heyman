@@ -17,7 +17,7 @@ import (
 // read-only commands. This lets heyman use a Claude Code login (subscription
 // or CLAUDE_CODE_OAUTH_TOKEN) instead of an API key, at the cost of latency.
 type ClaudeCode struct {
-	// Model is passed to `claude --model` (e.g. "haiku", "sonnet", "claude-haiku-4-5").
+	// Model is passed to `claude --model` (e.g. "haiku", "sonnet", "claude-haiku-5-5").
 	Model string
 	// Binary defaults to "claude" on PATH.
 	Binary string

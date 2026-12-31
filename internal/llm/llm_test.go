@@ -13,8 +13,8 @@ func TestParseSpec(t *testing.T) {
 		model    string
 		wantErr  bool
 	}{
-		{"anthropic/claude-haiku-4-5", Anthropic, "claude-haiku-4-5", false},
-		{"  Anthropic/claude-haiku-4-5 ", Anthropic, "claude-haiku-4-5", false},
+		{"anthropic/claude-haiku-5-5", Anthropic, "claude-haiku-5-5", false},
+		{"  Anthropic/claude-haiku-5-5 ", Anthropic, "claude-haiku-5-5", false},
 		{"claude-x", Anthropic, "claude-x", false},
 		{"o3-mini", OpenAI, "o3-mini", false},
 		{"o1", OpenAI, "o1", false},
@@ -83,12 +83,12 @@ func TestNewLanguageModelKeys(t *testing.T) {
 		t.Setenv(env, "")
 	}
 	ctx := context.Background()
-	_, err := NewLanguageModel(ctx, Spec{Anthropic, "claude-haiku-4-5"}, Options{})
+	_, err := NewLanguageModel(ctx, Spec{Anthropic, "claude-haiku-5-5"}, Options{})
 	if err == nil || !strings.Contains(err.Error(), "ANTHROPIC_API_KEY or CLAUDE_API_KEY") {
 		t.Errorf("missing key error = %v", err)
 	}
 	t.Setenv("CLAUDE_API_KEY", "test")
-	if _, err := NewLanguageModel(ctx, Spec{Anthropic, "claude-haiku-4-5"}, Options{}); err != nil {
+	if _, err := NewLanguageModel(ctx, Spec{Anthropic, "claude-haiku-5-5"}, Options{}); err != nil {
 		t.Errorf("CLAUDE_API_KEY not used: %v", err)
 	}
 	if _, err := NewLanguageModel(ctx, Spec{Ollama, "qwen3:4b"}, Options{}); err != nil {

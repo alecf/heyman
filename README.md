@@ -22,7 +22,7 @@ If you don't know which program to use, put `--` before the request and let heym
 
 ```console
 $ heyman -v -- compress the logs directory into a tarball, excluding .tmp files
-Model: anthropic/claude-haiku-4-5 (default)
+Model: anthropic/claude-haiku-5-5 (default)
 Request: compress the logs directory into a tarball, excluding .tmp files
   → man tar search="exclude"
   → answer {"command":"tar --exclude='*.tmp' -czf logs.tar.gz logs", ...}
@@ -127,11 +127,11 @@ Pick a model with `--model provider/model`. heyman checks these in order and use
 3. the `HEYMAN_MODEL` environment variable
 4. the `HEYMAN_PROFILE` environment variable
 5. `default_profile` in the config file (set it with `heyman profile set-default <name>`)
-6. the built-in default, `anthropic/claude-haiku-4-5`
+6. the built-in default, `anthropic/claude-haiku-5-5`
 
 | Provider | Credentials | Example |
 |----------|-------------|---------|
-| `anthropic` | `ANTHROPIC_API_KEY` or `CLAUDE_API_KEY` | `anthropic/claude-haiku-4-5`, `anthropic/claude-sonnet-5-5` |
+| `anthropic` | `ANTHROPIC_API_KEY` or `CLAUDE_API_KEY` | `anthropic/claude-haiku-5-5`, `anthropic/claude-sonnet-5-6` |
 | `openai` | `OPENAI_API_KEY` | `openai/gpt-...` |
 | `openrouter` | `OPENROUTER_API_KEY` | `openrouter/<org>/<model>` |
 | `google` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` | `google/gemini-...` |
@@ -146,7 +146,7 @@ For open-weight models, you can run them locally with Ollama, use a hosted one t
 
 ### Local models
 
-Short version: on a 32 GB M2 Max, no local model we tested is both accurate and fast enough for interactive use. For that, use an API model (`anthropic/claude-haiku-4-5`: 94%, ~3 seconds). Local models work, with a real trade-off:
+Short version: on a 32 GB M2 Max, no local model we tested is both accurate and fast enough for interactive use. For that, use an API model such as the default, `anthropic/claude-haiku-5-5`. Local models work, with a real trade-off:
 
 | model | pass (50 cases) | judge agrees | median | p95 | memory |
 |---|---|---|---|---|---|
@@ -199,7 +199,7 @@ sudo fm license               # accept the Foundation Models CLI terms once, if 
 heyman -m apple/system tar extract foo.tgz into /tmp
 ```
 
-It isn't the default because it gets most requests wrong. It passed 24% of the 50 eval cases, versus 94% for `anthropic/claude-haiku-4-5` (macOS 27.0.1, November 2026). The model has a 4K-token context window, so heyman preloads only the first ~9,000 characters of the named man page, and `fm` can't call heyman's tools, so the model can't look up other pages. With `--` it answers from memory and passed 1 of 20 such cases. A few answers ran on until they hit heyman's 45-second limit.
+It isn't the default because it gets most requests wrong. It passed 24% of the 50 eval cases (macOS 27.0.1, November 2026). The model has a 4K-token context window, so heyman preloads only the first ~9,000 characters of the named man page, and `fm` can't call heyman's tools, so the model can't look up other pages. With `--` it answers from memory and passed 1 of 20 such cases. A few answers ran on until they hit heyman's 45-second limit.
 
 ### Claude Code backend
 
@@ -218,11 +218,11 @@ cache_days = 30
 
 [profiles.haiku]
 provider = "anthropic"
-model = "claude-haiku-4-5"
+model = "claude-haiku-5-5"
 
 [profiles.sonnet]
 provider = "anthropic"
-model = "claude-sonnet-5-5"
+model = "claude-sonnet-5-6"
 
 [profiles.local]
 provider = "ollama"
@@ -295,7 +295,7 @@ heyman only has prices for Anthropic models. Their cost is estimated from list p
 
 The [`evals/`](evals/) directory has an eval suite that runs a set of requests against one or more models and checks the commands they return. Run it with `go run ./cmd/heyman-eval --models ...` or `make eval`. See [evals/README.md](evals/README.md) for the case format and options.
 
-Latest results (macOS, 50 cases): Claude Sonnet 5.5 98%, Claude Haiku 4.5 94%; best local `gemma4:12b` 82% but ~40s per answer (see [Local models](#local-models)). Per-case answers are on the [project page](https://alecf.github.io/heyman/#evals); regenerate its data with `make site-data RESULTS="<results dirs>"`.
+Latest results (macOS, 50 cases): best local `gemma4:12b` 82% but ~40s per answer (see [Local models](#local-models)). Per-case answers are on the [project page](https://alecf.github.io/heyman/#evals); regenerate its data with `make site-data RESULTS="<results dirs>"`.
 
 ## Development
 

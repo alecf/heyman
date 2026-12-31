@@ -164,11 +164,11 @@ footer { margin-top: 64px; font-size: 0.85rem; color: var(--muted); }
 <pre><span class="p">$ </span>go install github.com/alecf/heyman/cmd/heyman@latest
 <span class="p">$ </span>export ANTHROPIC_API_KEY=…
 <span class="p">$ </span>heyman ls list files by size, largest first</pre>
-  <p>That uses the default model, <code>anthropic/claude-haiku-4-5</code>. To use another provider, set its credentials and pass <code>--model provider/model</code>, or set <code>HEYMAN_MODEL</code> once:</p>
+  <p>That uses the default model, <code>anthropic/claude-haiku-5-5</code>. To use another provider, set its credentials and pass <code>--model provider/model</code>, or set <code>HEYMAN_MODEL</code> once:</p>
   <div class="table-wrap"><table class="providers">
     <thead><tr><th scope="col">provider</th><th scope="col">setup</th><th scope="col">example</th></tr></thead>
     <tbody>
-      <tr><td><code>anthropic</code></td><td><code>export ANTHROPIC_API_KEY=…</code> (or <code>CLAUDE_API_KEY</code>)</td><td><code>heyman -m anthropic/claude-sonnet-5-5 …</code></td></tr>
+      <tr><td><code>anthropic</code></td><td><code>export ANTHROPIC_API_KEY=…</code> (or <code>CLAUDE_API_KEY</code>)</td><td><code>heyman -m anthropic/claude-sonnet-5-6 …</code></td></tr>
       <tr><td><code>openai</code></td><td><code>export OPENAI_API_KEY=…</code></td><td><code>heyman -m openai/&lt;model&gt; …</code></td></tr>
       <tr><td><code>openrouter</code></td><td><code>export OPENROUTER_API_KEY=…</code></td><td><code>heyman -m openrouter/&lt;org&gt;/&lt;model&gt; …</code></td></tr>
       <tr><td><code>google</code></td><td><code>export GEMINI_API_KEY=…</code> (or <code>GOOGLE_API_KEY</code>)</td><td><code>heyman -m google/&lt;gemini model&gt; …</code></td></tr>
@@ -183,19 +183,19 @@ footer { margin-top: 64px; font-size: 0.85rem; color: var(--muted); }
   <p>Save models as named profiles and pick one as the default, so you don’t need <code>--model</code> on every run. <code>heyman profile setup</code> asks for a provider and model and saves a profile; the first one you create becomes the default.</p>
 <pre><span class="p">$ </span>heyman profile setup
 <span class="p">$ </span>heyman profile list
-<span class="o">* haiku  anthropic  claude-haiku-4-5
+<span class="o">* haiku  anthropic  claude-haiku-5-5
   local  ollama     qwen3:4b</span>
 <span class="p">$ </span>heyman profile set-default local
 <span class="o">Default profile set to: local
   Provider: ollama
   Model:    qwen3:4b</span></pre>
   <p>Use another profile for one run with <code>--profile haiku</code>. <code>heyman profile show</code> and <code>heyman profile delete</code> do what they say. Profiles live in <code>config.toml</code> (<code>~/Library/Application Support/heyman/</code> on macOS, <code>~/.config/heyman/</code> on Linux) if you’d rather edit them by hand; that’s also where a server’s <code>base_url</code> goes.</p>
-  <p class="note">When several are set, the most specific wins: <code>--model</code>, then <code>--profile</code>, then the <code>HEYMAN_MODEL</code> and <code>HEYMAN_PROFILE</code> environment variables, then the default profile, then <code>anthropic/claude-haiku-4-5</code>.</p>
+  <p class="note">When several are set, the most specific wins: <code>--model</code>, then <code>--profile</code>, then the <code>HEYMAN_MODEL</code> and <code>HEYMAN_PROFILE</code> environment variables, then the default profile, then <code>anthropic/claude-haiku-5-5</code>.</p>
 
   <h2 id="evals">Eval results</h2>
   <p>50 requests a developer might type, from <code>lsof</code> one-liners to multi-tool pipelines like “list the size of all files changed in git in the last week.” Eleven are cases where the correct flags differ between macOS and Linux (<code>sed -i ''</code>, <code>stat -f</code>, <code>date -v-1d</code>), which is what reading local man pages is supposed to fix.</p>
-  <p>Each answer has to pass regex checks that accept equivalent spellings. Twenty-two cases are also run in a sandbox against a fixture and compared with the reference output. An LLM judge (Claude Sonnet 5.5) gives a second opinion, reported separately. <a href="https://github.com/alecf/heyman/tree/main/evals">Cases and runner</a>.</p>
-  <p><strong>Short version:</strong> for a tool you use interactively, answers need to be right and come back in well under 30 seconds. On this machine only the API models do both. The best local model, <code>gemma4:12b</code>, is nearly as accurate as Haiku but takes about 40 seconds per answer; the local models fast enough to use (<code>qwen3.5:4b</code>, <code>gemma4:e4b</code>, 10–15 seconds) get about half the answers right.</p>
+  <p>Each answer has to pass regex checks that accept equivalent spellings. Twenty-two cases are also run in a sandbox against a fixture and compared with the reference output. An LLM judge gives a second opinion, reported separately. <a href="https://github.com/alecf/heyman/tree/main/evals">Cases and runner</a>.</p>
+  <p><strong>Short version:</strong> for a tool you use interactively, answers need to be right and come back in well under 30 seconds. On this machine only the API models do both. The best local model, <code>gemma4:12b</code>, is the most accurate but takes about 40 seconds per answer; the local models fast enough to use (<code>qwen3.5:4b</code>, <code>gemma4:e4b</code>, 10–15 seconds) get about half the answers right.</p>
 
   <div class="card">
     <p class="chart-title">Test setup</p>
